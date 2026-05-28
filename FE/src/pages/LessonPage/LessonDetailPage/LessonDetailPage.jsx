@@ -1,68 +1,37 @@
 import './LessonDetailPage.css';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { getLessonById } from '../../../services/lesson.service';
 
 const LessonPage = () => {
   // Mock Data giả lập response từ Backend
-  const mockResponse = {
-    data: {
-      word: [
-        {
-          id: 'w1',
-          hanzi: '你好',
-          pinyin: 'nǐ hǎo',
-          sinoVietnamese: 'Nễ hảo',
-          vietnamese: 'Xin chào',
-        },
-        {
-          id: 'w2',
-          hanzi: '谢谢',
-          pinyin: 'xiè xie',
-          sinoVietnamese: 'Tạ tạ',
-          vietnamese: 'Cảm ơn',
-        },
-        {
-          id: 'w3',
-          hanzi: '学习',
-          pinyin: 'xué xí',
-          sinoVietnamese: 'Học tập',
-          vietnamese: 'Học, học tập',
-        }
-      ],
-      grammar: [
-        {
-          id: 'g1',
-          htmlContent: `
-            <h3>1. Cấu trúc câu chào hỏi cơ bản</h3>
-            <p>Trong tiếng Trung, để chào một người, ta dùng đại từ nhân xưng kết hợp với chữ <strong>好 (hǎo)</strong>.</p>
-            <div class="example">
-              <strong>Ví dụ:</strong><br/>
-              - 你好 (Nǐ hǎo): Chào bạn.<br/>
-              - 老师好 (Lǎoshī hǎo): Chào thầy/cô.
-            </div>
-          `
-        },
-        {
-          id: 'g2',
-          htmlContent: `
-            <h3>2. Trật tự từ trong câu (S + V + O)</h3>
-            <p>Tiếng Trung có cấu trúc câu cơ bản khá giống tiếng Việt: <strong>Chủ ngữ + Động từ + Tân ngữ</strong>.</p>
-            <div class="example">
-              <strong>Ví dụ:</strong><br/>
-              - 我学习汉语。(Wǒ xuéxí hànyǔ) - Tôi học tiếng Trung.
-            </div>
-          `
-        }
-      ]
-    }
-  };
+  const [mockResponse, setMockResponse] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { lessonId } = useParams();
+  const [word, setWord] = useState([]);
+  const [grammar, setGrammar] = useState([]);
+  useEffect(() => {
+    const fetchLessonDetail = async () => {
+      const response = await getLessonById(lessonId);
+      setMockResponse(response);
+      console.log('Response từ Backend:', response);
+      setLoading(false);
+      setWord(response.words);
+      setGrammar(response.grammars);
+    };
+    fetchLessonDetail();
+  }, [lessonId]);
 
-  const { word, grammar } = mockResponse.data;
+  if (loading) {
+    return <div>Đang tải dữ liệu...</div>;
+  }
 
   return (
     <div className="LessonPage-container">
       {/* Header của bài học */}
       <header className="LessonPage-header">
-        <h1 className="LessonPage-title chinese-title">Bài 1: Xin chào</h1>
-        <p className="LessonPage-subtitle">Làm quen với những câu giao tiếp cơ bản nhất</p>
+        <h1 className="LessonPage-title chinese-title">{mockResponse.name}</h1>
+        {/* <p className="LessonPage-subtitle">Làm quen với những câu giao tiếp cơ bản nhất</p> */}
       </header>
 
       {/* Phần 1: Từ vựng */}

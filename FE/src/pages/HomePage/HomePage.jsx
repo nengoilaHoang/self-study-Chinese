@@ -1,22 +1,24 @@
 import CourseCard from '../../components/HomePageComponents/CourseCard/CourseCard'; // Nhớ import component CourseCard
 import './HomePage.css';
+import { useEffect, useState } from 'react';
+import {getAllCourses} from '../../services/course.service';
 
 const HomePage = () => {
-  // Tạo một mảng dữ liệu giả lập (Mock Data) các khóa học
-  const coursesData = [
-    { id: 1, name: 'HSK 1', lessons: 15 },
-    { id: 2, name: 'HSK 2', lessons: 15 },
-    { id: 3, name: 'HSK 3', lessons: 20 },
-    { id: 4, name: 'HSK 4', lessons: 30 },
-    { id: 5, name: 'HSK 5', lessons: 36 },
-    { id: 6, name: 'HSK 6', lessons: 40 },
-    { id: 7, name: 'HSK 1', lessons: 15 },
-    { id: 8, name: 'HSK 2', lessons: 15 },
-    { id: 9, name: 'HSK 3', lessons: 20 },
-    { id: 10, name: 'HSK 4', lessons: 30 },
-    { id: 11, name: 'HSK 5', lessons: 36 },
-    { id: 12, name: 'HSK 6', lessons: 40 },
-  ];
+  const [coursesData, setCoursesData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      const courses = await getAllCourses();
+      setCoursesData(courses);
+      setLoading(false);
+    };
+    fetchCourses();
+  }, []);
+
+  if (loading) {
+    return <div>Đang tải dữ liệu...</div>;
+  }
 
   return (
     <div className="HomePage-container">
@@ -31,8 +33,8 @@ const HomePage = () => {
         {coursesData.map((course) => (
           <CourseCard 
             id={course.id} 
-            Name={course.name} 
-            NumberOfLesson={course.lessons} 
+            Name={course.Name} 
+            NumberOfLesson={course.lesson} 
           />
         ))}
       </div>

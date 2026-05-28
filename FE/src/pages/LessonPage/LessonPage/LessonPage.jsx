@@ -1,18 +1,26 @@
 import LessonCard from '../../../components/LessonPageComponents/LessonCard/LessonCard';
 import './LessonPage.css';
+import { useEffect, useState } from 'react';
+import {getLessonsByCourseId} from '../../../services/course.service';
+import { useParams } from 'react-router-dom';
 
 const LessonPage = () => {
-  // Mock Data: Danh sách các bài học thuộc 1 khóa (VD: HSK 1)
-  const lessonData = [
-    { id: 'l1', name: 'Bài 1: Xin chào' },
-    { id: 'l2', name: 'Bài 2: Cảm ơn' },
-    { id: 'l3', name: 'Bài 3: Bạn tên là gì?' },
-    { id: 'l4', name: 'Bài 4: Cô ấy là giáo viên Hán ngữ của tôi' },
-    { id: 'l5', name: 'Bài 5: Con gái cô ấy năm nay 20 tuổi' },
-    { id: 'l6', name: 'Bài 6: Tôi biết nói tiếng Hán' },
-    { id: 'l7', name: 'Bài 7: Hôm nay là ngày mấy?' },
-    { id: 'l8', name: 'Bài 8: Tôi muốn uống trà' },
-  ];
+  const [lessonData, setlessonData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const { courseId } = useParams();
+  console.log('Course ID từ URL:', courseId);
+  useEffect(() => {
+    const fetchLessons = async () => {
+      const lessons = await getLessonsByCourseId(courseId);
+      setlessonData(lessons);
+      setLoading(false);
+    };
+    fetchLessons();
+  }, []);
+
+  if (loading) {
+    return <div>Đang tải dữ liệu...</div>;
+  }
 
   return (
     <div className="LessonPage-container">
